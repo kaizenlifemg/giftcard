@@ -1,0 +1,17 @@
+{
+  "name": "Gift Card Kai-Zen Life",
+  "short_name": "Gift Card",
+  "description": "Creazione e archivio delle gift card dello studio Kai-Zen Life",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6efe0",
+  "theme_color": "#f6efe0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
