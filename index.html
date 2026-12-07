@@ -32,6 +32,7 @@ button.wide{width:100%;margin-top:10px}
 button.danger{color:var(--err)}
 button:disabled{opacity:.45;cursor:default}
 .hidden{display:none!important}
+.segreto{-webkit-text-security:disc}
 canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
 .code{font-size:26px;font-weight:700;letter-spacing:.06em;text-align:center;margin:12px 0 2px}
 .hint{font-size:14px;color:var(--muted);text-align:center;margin:0 0 12px}
@@ -86,13 +87,15 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
       <label for="qta">Quantità</label>
       <div class="stepper">
         <button type="button" id="meno" aria-label="Diminuisci quantità">−</button>
-        <input id="qta" type="number" inputmode="numeric" min="1" max="99" value="1">
+        <input id="qta" type="number" inputmode="numeric" min="1" max="99" value="1" autocomplete="off">
         <button type="button" id="piu" aria-label="Aumenta quantità">+</button>
       </div>
     </div>
     <div>
-      <label for="durata">Durata (minuti)</label>
-      <input id="durata" type="number" inputmode="numeric" min="0" max="600" value="50" placeholder="non indicata">
+      <label for="durata">Durata</label>
+      <select id="durata">
+        <option value="30">30 minuti</option><option value="50" selected>50 minuti</option><option value="90">90 minuti</option>
+      </select>
     </div>
   </div>
 </section>
@@ -116,7 +119,7 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
   <div class="row">
     <div>
       <label for="prezzo">Prezzo (€)</label>
-      <input id="prezzo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00">
+      <input id="prezzo" type="text" inputmode="numeric" maxlength="8" placeholder="0" autocomplete="off" autocorrect="off" spellcheck="false">
     </div>
     <div>
       <label for="pag">Metodo</label>
@@ -209,7 +212,7 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
   <label for="cfgUrl">Indirizzo dello script Google</label>
   <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label for="cfgPin">PIN</label>
-  <input id="cfgPin" type="password" autocomplete="off">
+  <input id="cfgPin" type="text" class="segreto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button type="button" class="primary" id="cfgSalva" style="margin-top:14px">Salva e prova</button>
   <p class="msg" id="cfgMsg" role="status"></p>
   <p class="note">Indirizzo e PIN restano salvati solo su questo dispositivo.</p>
@@ -2598,9 +2601,14 @@ function stato() {
     testo: sel === "libero" ? (lib || "…") : TRATTAMENTI[sel][q === 1 ? 1 : 2],
     voce: sel === "libero" ? lib : TRATTAMENTI[sel][0],
     acq: $("acq").value.trim(), dest: $("dest").value.trim(), nomi: $("nomi").value,
-    prezzo: $("prezzo").value, pag: $("pag").value,
+    prezzo: leggiPrezzo(), pag: $("pag").value,
   };
 }
+
+// Prezzo in euro interi: "" se vuoto. Se si scrive una virgola o un punto, i decimali vengono scartati.
+const soloEuro = v => v.split(/[.,]/)[0].replace(/\D/g, "");
+function leggiPrezzo() { const s = soloEuro($("prezzo").value); return s === "" ? "" : String(parseInt(s, 10)); }
+$("prezzo").addEventListener("change", () => { $("prezzo").value = soloEuro($("prezzo").value); });  // all'uscita dal campo
 
 function nuovoCodice() {
   const A = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // senza 0/O e 1/I
@@ -2775,7 +2783,7 @@ function vai(v) {
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => vai(b.dataset.v));
 
 // ---------- Archivio ----------
-const euro = n => Number(n).toLocaleString("it-IT", {style: "currency", currency: "EUR"});
+const euro = n => Math.round(Number(n)).toLocaleString("it-IT") + " €";
 const quando = iso => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleString("it-IT", {dateStyle: "short", timeStyle: "short"}); };
 function pill(k) {
   const p = document.createElement("span"); p.className = "pill";
@@ -2791,7 +2799,7 @@ function disegnaLista() {
   const venduti = valide.reduce((a, k) => a + k.q, 0), usati = valide.reduce((a, k) => a + Math.min(k.usati, k.q), 0);
   const incasso = valide.reduce((a, k) => a + (Number(k.prezzo) || 0), 0);
   const st = $("stats"); st.textContent = "";
-  for (const [v, e] of [[valide.length, "card"], [venduti, "trattamenti"], [venduti - usati, "da usare"], [euro(incasso).replace(",00", ""), "incasso"]]) {
+  for (const [v, e] of [[valide.length, "card"], [venduti, "trattamenti"], [venduti - usati, "da usare"], [euro(incasso), "incasso"]]) {
     const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
     b.textContent = v; s.textContent = e; d.append(b, s); st.append(d);
   }
