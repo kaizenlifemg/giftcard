@@ -19,8 +19,8 @@ section{background:var(--card);border:1px solid var(--line);border-radius:16px;p
 h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;font-weight:700}
 label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
 h2+label{margin-top:0}
-input,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:48px}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:48px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row>div{min-width:0}
 .stepper{display:grid;grid-template-columns:48px 1fr 48px;gap:6px}
@@ -33,6 +33,12 @@ button.danger{color:var(--err)}
 button:disabled{opacity:.45;cursor:default}
 .hidden{display:none!important}
 .segreto{-webkit-text-security:disc}
+textarea{min-height:96px;resize:vertical;line-height:1.35;display:block}
+header{align-items:center}
+#btnGear{border:0;background:none;min-height:44px;min-width:44px;padding:8px;color:var(--muted);display:grid;place-items:center}
+#btnGear[aria-pressed=true]{color:var(--gold)}
+#testoBox{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:#fff}
+#testoMsg{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;font-size:15px}
 canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
 .code{font-size:26px;font-weight:700;letter-spacing:.06em;text-align:center;margin:12px 0 2px}
 .hint{font-size:14px;color:var(--muted);text-align:center;margin:0 0 12px}
@@ -69,7 +75,9 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
 </head>
 <body>
 <main>
-<header><h1>Gift Card Kai-Zen Life</h1></header>
+<header><h1>Gift Card Kai-Zen Life</h1>
+  <button type="button" id="btnGear" aria-label="Collegamento all'archivio" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
 <div id="banner" class="hidden"><span id="bannerTxt"></span><button type="button" id="bannerBtn">Riprova</button></div>
 
 <!-- ============ NUOVA ============ -->
@@ -124,7 +132,7 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
     <div>
       <label for="pag">Metodo</label>
       <select id="pag">
-        <option value="">—</option><option>Contanti</option><option>Carta / POS</option><option>Bonifico</option><option>Satispay</option><option>PayPal</option><option>Altro</option>
+        <option value="">—</option><option>Contanti</option><option>POS</option><option>Bonifico</option><option>Ricarica PostePay</option><option>PayPal</option><option>Altro</option>
       </select>
     </div>
   </div>
@@ -149,6 +157,11 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
       <button type="button" id="scarica">Scarica</button>
     </div>
     <p class="msg" id="msg" role="status"></p>
+    <div id="testoBox" class="hidden">
+      <h2 style="margin-bottom:8px">Messaggio che accompagna la card</h2>
+      <p id="testoMsg"></p>
+      <button type="button" id="copiaTesto" style="width:100%">Copia il testo</button>
+    </div>
     <button type="button" class="wide" id="nuova">Nuova gift card</button>
   </div>
 </section>
@@ -207,6 +220,29 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
 
 <!-- ============ IMPOSTAZIONI ============ -->
 <div id="vImpo" class="vista hidden">
+<section>
+  <h2>Messaggio di accompagnamento</h2>
+  <label for="txSempre">Testo aggiunto sempre quando invii una gift card</label>
+  <textarea id="txSempre" maxlength="1500" placeholder="es. Ecco la tua Gift Card Kai-Zen Life! Per prenotare scrivimi su WhatsApp."></textarea>
+</section>
+<section>
+  <h2>Testo in base al pagamento</h2>
+  <p class="note" style="margin:0 0 4px">Viene aggiunto sotto al messaggio solo quando la card è pagata con quel metodo. Per Contanti e POS non si aggiunge nulla.</p>
+  <label for="txBonifico">Bonifico</label>
+  <textarea id="txBonifico" maxlength="1500" data-pag="Bonifico"></textarea>
+  <label for="txPoste">Ricarica PostePay</label>
+  <textarea id="txPoste" maxlength="1500" data-pag="Ricarica PostePay"></textarea>
+  <label for="txPaypal">PayPal</label>
+  <textarea id="txPaypal" maxlength="1500" data-pag="PayPal"></textarea>
+  <label for="txAltro">Altro</label>
+  <textarea id="txAltro" maxlength="1500" data-pag="Altro"></textarea>
+  <button type="button" class="primary" id="txSalva" style="margin-top:14px">Salva i testi</button>
+  <p class="msg" id="txMsg" role="status"></p>
+  <p class="note">I testi sono salvati nel Foglio Google (scheda Testi) e valgono su ogni dispositivo collegato all'archivio.</p>
+</section>
+</div>
+
+<div id="vColl" class="vista hidden">
 <section>
   <h2>Collegamento all'archivio</h2>
   <label for="cfgUrl">Indirizzo dello script Google</label>
@@ -2579,7 +2615,7 @@ const apiUrl = () => API_URL_FISSO || cfg.url || "";
 const configurata = () => !!(apiUrl() && cfg.pin);
 
 async function api(action, dati) {
-  if (!configurata()) throw new Error("Archivio non collegato: apri Impostazioni");
+  if (!configurata()) throw new Error("Archivio non collegato: tocca l'ingranaggio in alto");
   let r;
   try { r = await fetch(apiUrl(), {method: "POST", body: JSON.stringify(Object.assign({pin: cfg.pin, action}, dati || {}))}); }
   catch (e) { const er = new Error("Nessun collegamento all'archivio"); er.rete = true; throw er; }
@@ -2713,7 +2749,10 @@ function scarica(file) {
 $("condividi").onclick = async () => {
   const file = await fileCard();
   try {
-    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: "Gift Card Kai-Zen Life"}); dice("msg", "Card condivisa."); }
+    const testo = messaggioCard();
+    const conTesto = {files: [file], title: "Gift Card Kai-Zen Life", text: testo};
+    if (testo && navigator.canShare && navigator.canShare(conTesto)) { await navigator.share(conTesto); dice("msg", "Card condivisa con il messaggio."); }
+    else if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: "Gift Card Kai-Zen Life"}); dice("msg", "Card condivisa."); }
     else { scarica(file); dice("msg", "Su questo dispositivo la condivisione diretta non c'è: ho scaricato il file."); }
   } catch (e) { if (e.name !== "AbortError") dice("msg", "Condivisione non riuscita: " + e.message, true); }
 };
@@ -2749,12 +2788,12 @@ $("crea").onclick = async () => {
   card = Object.assign({codice: nuovoCodice(), creata: new Date().toISOString()}, s);
   $("codice").textContent = card.codice;
   $("pre").classList.add("hidden"); $("post").classList.remove("hidden");
-  blocca(true); dice("msg", ""); disegna();
+  blocca(true); dice("msg", ""); disegna(); mostraMessaggio();
   dice("salvata", "Salvataggio in archivio…");
   mem.set("kz_coda", coda().concat([card])); mostraBanner();
   await svuotaCoda();
   if (coda().some(x => x.codice === card.codice))
-    dice("salvata", configurata() ? "Non ancora in archivio: verrà salvata appena c'è collegamento." : "Archivio non collegato: verrà salvata dopo aver compilato le Impostazioni.", true);
+    dice("salvata", configurata() ? "Non ancora in archivio: verrà salvata appena c'è collegamento." : "Archivio non collegato: verrà salvata dopo aver inserito il PIN (ingranaggio in alto).", true);
   else dice("salvata", "Salvata in archivio.");
 };
 
@@ -2777,10 +2816,64 @@ function vai(v) {
   document.querySelectorAll(".vista").forEach(el => el.classList.toggle("hidden", el.id !== v));
   document.querySelectorAll("#nav button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (v === "vArchivio") { mostraLista(); caricaArchivio(); }
-  if (v === "vImpo") { $("cfgUrl").value = cfg.url || ""; $("cfgPin").value = cfg.pin || ""; $("cfgUrl").disabled = !!API_URL_FISSO; if (API_URL_FISSO) $("cfgUrl").value = API_URL_FISSO; }
+  $("btnGear").setAttribute("aria-pressed", v === "vColl");
+  if (v === "vImpo") { testiToccati = false; caricaTesti(); scaricaTesti(true); }
+  if (v === "vColl") { $("cfgUrl").value = cfg.url || ""; $("cfgPin").value = cfg.pin || ""; $("cfgUrl").disabled = !!API_URL_FISSO; if (API_URL_FISSO) $("cfgUrl").value = API_URL_FISSO; }
   window.scrollTo({top: 0});
 }
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => vai(b.dataset.v));
+let primaDelGear = "vNuova";
+$("btnGear").onclick = () => {
+  const aperta = !$("vColl").classList.contains("hidden");
+  if (aperta) { vai(primaDelGear); return; }
+  const cur = document.querySelector("#nav button[aria-current]"); primaDelGear = cur ? cur.dataset.v : "vNuova";
+  vai("vColl");
+};
+
+// ---------- Testi che accompagnano la card ----------
+// Stanno nel Foglio Google (scheda Testi); sul dispositivo ne resta una copia per quando manca la rete.
+let testi = mem.get("kz_testi", {sempre: "", pag: {}});
+let testiToccati = false;   // true se l'utente ha già iniziato a scrivere: la lettura dal Foglio non deve sovrascrivere
+document.querySelectorAll("#vImpo textarea").forEach(a => a.addEventListener("input", () => { testiToccati = true; }));
+const testiVuoti = x => !x || (!x.sempre && !Object.keys(x.pag || {}).length);
+function caricaTesti() {
+  $("txSempre").value = testi.sempre || "";
+  document.querySelectorAll("textarea[data-pag]").forEach(a => a.value = (testi.pag || {})[a.dataset.pag] || "");
+}
+function erroreTesti(e) { return e.message === "Operazione sconosciuta" ? "Lo script Google va aggiornato per salvare i testi nel Foglio." : e.message; }
+async function scaricaTesti(mostra) {
+  if (!configurata()) { if (mostra) dice("txMsg", "Archivio non collegato: tocca l'ingranaggio in alto.", true); return; }
+  if (mostra) dice("txMsg", "Leggo i testi dall'archivio…");
+  try {
+    const j = await api("testi_get");
+    // Se il Foglio è ancora vuoto ma qui ci sono testi scritti prima, li tengo: basta premere Salva per portarli nel Foglio.
+    if (testiVuoti(j.testi) && !testiVuoti(testi)) { if (mostra) dice("txMsg", "Questi testi sono solo su questo dispositivo: premi Salva per metterli nel Foglio."); return; }
+    testi = j.testi; mem.set("kz_testi", testi);
+    if (mostra) { if (!testiToccati) caricaTesti(); dice("txMsg", ""); }
+    mostraMessaggio();
+  } catch (e) { if (mostra) dice("txMsg", erroreTesti(e), true); }
+}
+$("txSalva").onclick = async () => {
+  const nuovi = {sempre: $("txSempre").value.trim(), pag: {}};
+  document.querySelectorAll("textarea[data-pag]").forEach(a => { if (a.value.trim()) nuovi.pag[a.dataset.pag] = a.value.trim(); });
+  $("txSalva").disabled = true; dice("txMsg", "Salvo nell'archivio…");
+  try { const j = await api("testi_set", {testi: nuovi}); testi = j.testi; mem.set("kz_testi", testi); testiToccati = false; caricaTesti(); dice("txMsg", "Testi salvati nel Foglio Google."); }
+  catch (e) { dice("txMsg", "Non salvati. " + erroreTesti(e), true); }
+  $("txSalva").disabled = false;
+};
+// Messaggio per la card corrente: testo fisso + eventuale testo del metodo di pagamento.
+function messaggioCard() {
+  if (!card) return "";
+  return [testi.sempre, (testi.pag || {})[card.pag]].filter(Boolean).join("\n\n");
+}
+function mostraMessaggio() {
+  const m = messaggioCard();
+  $("testoBox").classList.toggle("hidden", !m); $("testoMsg").textContent = m;
+}
+$("copiaTesto").onclick = async () => {
+  try { await navigator.clipboard.writeText(messaggioCard()); dice("msg", "Testo copiato."); }
+  catch (e) { dice("msg", "Copia non riuscita: seleziona il testo a mano.", true); }
+};
 
 // ---------- Archivio ----------
 const euro = n => Math.round(Number(n)).toLocaleString("it-IT") + " €";
@@ -2908,7 +3001,7 @@ $("btnRigenera").onclick = () => {
   card = Object.assign({fissa: true}, dett.card);
   $("codice").textContent = card.codice; dice("salvata", "Card rigenerata dall'archivio."); dice("msg", "");
   $("pre").classList.add("hidden"); $("post").classList.remove("hidden"); blocca(true);
-  vai("vNuova"); disegna();
+  vai("vNuova"); disegna(); mostraMessaggio();
   $("cv").scrollIntoView({block: "center"});
 };
 
@@ -2947,13 +3040,13 @@ $("cfgSalva").onclick = async () => {
   mem.set("kz_cfg", cfg);
   if (!configurata()) { dice("cfgMsg", "Servono sia l'indirizzo sia il PIN.", true); return; }
   dice("cfgMsg", "Provo il collegamento…");
-  try { await api("ping"); dice("cfgMsg", "Collegamento riuscito."); svuotaCoda(); }
+  try { await api("ping"); dice("cfgMsg", "Collegamento riuscito."); svuotaCoda(); scaricaTesti(false); }
   catch (e) { dice("cfgMsg", e.message, true); }
 };
 
 // ---------- Verifica pubblica dal QR ----------
 async function verificaPubblica(codice) {
-  $("nav").classList.add("hidden");
+  $("nav").classList.add("hidden"); $("btnGear").classList.add("hidden");
   document.querySelectorAll(".vista").forEach(el => el.classList.toggle("hidden", el.id !== "vPubblica"));
   $("pCodice").textContent = codice;
   if (!apiUrl()) { $("pEsito").textContent = "Gift Card Kai-Zen Life"; $("pTesto").textContent = "Presenta questo codice allo studio."; return; }
@@ -2972,9 +3065,9 @@ bg.onload = disegna; bg.src = BG_SRC;
 Promise.all([document.fonts.load(font(700, 100)), document.fonts.load(font(500, 100))]).then(disegna);
 mostraBanner();
 const dalQr = RE_CODICE.exec(new URLSearchParams(location.search).get("c") || "");
-if (dalQr && cfg.pin) apriDettaglio(dalQr[0].toUpperCase());   // telefono dello studio: apre la scheda
+if (dalQr && cfg.pin) { apriDettaglio(dalQr[0].toUpperCase()); scaricaTesti(false); }   // telefono dello studio: apre la scheda
 else if (dalQr) verificaPubblica(dalQr[0].toUpperCase());       // chiunque altro: solo validità
-else svuotaCoda();
+else { svuotaCoda(); scaricaTesti(false); }
 window.addEventListener("online", svuotaCoda);
 </script>
 </body>
