@@ -38,7 +38,7 @@ button.danger{color:var(--err)}
 button:disabled{opacity:.45;cursor:default}
 .hidden{display:none!important}
 .segreto{-webkit-text-security:disc}
-textarea{min-height:96px;resize:vertical;line-height:1.35;display:block}
+textarea{min-height:160px;resize:vertical;line-height:1.35;display:block}
 header{align-items:center}
 #btnGear{border:0;background:none;min-height:44px;min-width:44px;padding:8px;color:var(--muted);display:grid;place-items:center}
 #btnGear[aria-pressed=true]{color:var(--gold)}
@@ -229,21 +229,9 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
   <h2>Messaggio di accompagnamento</h2>
   <label for="txSempre">Testo aggiunto sempre quando invii una gift card</label>
   <textarea id="txSempre" maxlength="1500" placeholder="es. Ecco la tua Gift Card Kai-Zen Life! Per prenotare scrivimi su WhatsApp."></textarea>
-</section>
-<section>
-  <h2>Testo in base al pagamento</h2>
-  <p class="note" style="margin:0 0 4px">Viene aggiunto sotto al messaggio solo quando la card è pagata con quel metodo. Per Contanti e POS non si aggiunge nulla.</p>
-  <label for="txBonifico">Bonifico</label>
-  <textarea id="txBonifico" maxlength="1500" data-pag="Bonifico"></textarea>
-  <label for="txPoste">Ricarica PostePay</label>
-  <textarea id="txPoste" maxlength="1500" data-pag="Ricarica PostePay"></textarea>
-  <label for="txPaypal">PayPal</label>
-  <textarea id="txPaypal" maxlength="1500" data-pag="PayPal"></textarea>
-  <label for="txAltro">Altro</label>
-  <textarea id="txAltro" maxlength="1500" data-pag="Altro"></textarea>
-  <button type="button" class="primary" id="txSalva" style="margin-top:14px">Salva i testi</button>
+  <button type="button" class="primary" id="txSalva" style="margin-top:14px">Salva il testo</button>
   <p class="msg" id="txMsg" role="status"></p>
-  <p class="note">I testi sono salvati nel Foglio Google (scheda Testi) e valgono su ogni dispositivo collegato all'archivio.</p>
+  <p class="note">Il testo è salvato nel Foglio Google (scheda Testi) e vale su ogni dispositivo collegato all'archivio.</p>
 </section>
 </div>
 
@@ -2840,10 +2828,9 @@ $("btnGear").onclick = () => {
 let testi = mem.get("kz_testi", {sempre: "", pag: {}});
 let testiToccati = false;   // true se l'utente ha già iniziato a scrivere: la lettura dal Foglio non deve sovrascrivere
 document.querySelectorAll("#vImpo textarea").forEach(a => a.addEventListener("input", () => { testiToccati = true; }));
-const testiVuoti = x => !x || (!x.sempre && !Object.keys(x.pag || {}).length);
+const testiVuoti = x => !x || !x.sempre;
 function caricaTesti() {
   $("txSempre").value = testi.sempre || "";
-  document.querySelectorAll("textarea[data-pag]").forEach(a => a.value = (testi.pag || {})[a.dataset.pag] || "");
 }
 function erroreTesti(e) { return e.message === "Operazione sconosciuta" ? "Lo script Google va aggiornato per salvare i testi nel Foglio." : e.message; }
 async function scaricaTesti(mostra) {
@@ -2859,18 +2846,14 @@ async function scaricaTesti(mostra) {
   } catch (e) { if (mostra) dice("txMsg", erroreTesti(e), true); }
 }
 $("txSalva").onclick = async () => {
-  const nuovi = {sempre: $("txSempre").value.trim(), pag: {}};
-  document.querySelectorAll("textarea[data-pag]").forEach(a => { if (a.value.trim()) nuovi.pag[a.dataset.pag] = a.value.trim(); });
+  const nuovi = {sempre: $("txSempre").value.trim(), pag: {}};   // "pag" resta vuoto: i testi per metodo di pagamento non si usano più
   $("txSalva").disabled = true; dice("txMsg", "Salvo nell'archivio…");
-  try { const j = await api("testi_set", {testi: nuovi}); testi = j.testi; mem.set("kz_testi", testi); testiToccati = false; caricaTesti(); dice("txMsg", "Testi salvati nel Foglio Google."); }
+  try { const j = await api("testi_set", {testi: nuovi}); testi = j.testi; mem.set("kz_testi", testi); testiToccati = false; caricaTesti(); dice("txMsg", "Testo salvato nel Foglio Google."); }
   catch (e) { dice("txMsg", "Non salvati. " + erroreTesti(e), true); }
   $("txSalva").disabled = false;
 };
-// Messaggio per la card corrente: testo fisso + eventuale testo del metodo di pagamento.
-function messaggioCard() {
-  if (!card) return "";
-  return [testi.sempre, (testi.pag || {})[card.pag]].filter(Boolean).join("\n\n");
-}
+// Messaggio che accompagna la card: lo stesso testo per tutte.
+function messaggioCard() { return card ? (testi.sempre || "") : ""; }
 function mostraMessaggio() {
   const m = messaggioCard();
   $("testoBox").classList.toggle("hidden", !m); $("testoMsg").textContent = m;
