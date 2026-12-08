@@ -75,7 +75,29 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
 #scan video{flex:1;min-height:0;width:100%;object-fit:cover}
 #scan div{padding:14px;background:#000}
 #scan p{color:#fff;text-align:center;margin:0 0 10px;font-size:15px}
+ul.lista li.sel{background:#fbf3df}
+#aVuoto{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Schermo grande (PC): schede in alto, due colonne ===== */
+@media (min-width:900px){
+  main{max-width:1180px;padding:84px 24px 40px}
+  nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(3,180px);justify-content:center}
+  nav button{min-height:56px;font-size:16px}
+  nav button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--gold)}
+  #vNuova{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 20px;align-items:start}
+  #vNuova>section{grid-column:1}
+  #vNuova>section:last-child{grid-column:2;grid-row:1 / span 3;position:sticky;top:76px}
+  #vArchivio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 20px;align-items:start}
+  #aLista.hidden{display:block!important}          /* su PC l'elenco resta visibile accanto alla scheda */
+  #aDett{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+  #indietro{display:none}
+  #aVuoto{display:block}
+  #aDett:not(.hidden)+#aVuoto{display:none}
+  #lista{max-height:calc(100vh - 430px);min-height:220px;overflow:auto}
+  #vImpo,#vColl,#vPubblica{max-width:640px;margin:0 auto}
+  ul.lista button:hover{background:#fbf6e9}
+}
 </style>
 </head>
 <body>
@@ -221,6 +243,7 @@ ul.lista .t{font-weight:700}.lista .s{font-size:14px;color:var(--muted)}
       <p class="note">Annulla tiene la card nello storico come non più valida. Elimina la cancella dal Foglio insieme ai suoi utilizzi, e non si può tornare indietro.</p>
     </section>
   </div>
+  <section id="aVuoto"><p class="hint" style="margin:40px 0">Scegli una gift card dall'elenco per vedere la scheda.</p></section>
 </div>
 
 <!-- ============ IMPOSTAZIONI ============ -->
@@ -2898,6 +2921,7 @@ function disegnaLista() {
     t.textContent = k.dest || k.acq || k.codice;
     s.textContent = k.q + " × " + k.voce + " · " + quando(k.creata).split(",")[0] + (k.acq && k.dest ? " · da " + k.acq : "");
     b.append(t, pill(k), s); b.onclick = () => apriDettaglio(k.codice);
+    if (dett && dett.card.codice === k.codice) li.classList.add("sel");
     li.append(b); ul.append(li);
   }
   if (!righe.length && !$("aMsg").textContent) dice("aMsg", archivio.length ? "Nessuna card corrisponde." : "Archivio vuoto.");
@@ -2943,14 +2967,20 @@ async function apriDettaglio(codice) {
   $("aLista").classList.add("hidden"); $("aDett").classList.remove("hidden");
   const locale = archivio.find(k => k.codice === codice);
   dett = {card: locale || {codice, testo: "", q: 0, usati: 0, stato: "…", voce: ""}, usi: []};
-  disegnaDettaglio(); dice("dMsg", "Leggo la card…"); $("btnUsa").disabled = true;
-  try { const j = await api("get", {codice}); dett = {card: j.card, usi: j.usi}; dice("dMsg", ""); disegnaDettaglio(); }
+  disegnaDettaglio(); disegnaLista(); dice("dMsg", "Leggo la card…"); $("btnUsa").disabled = true;
+  try { const j = await api("get", {codice}); dett = {card: j.card, usi: j.usi}; dice("dMsg", ""); disegnaDettaglio(); aggiornaRiga(j.card); }
   catch (e) { dice("dMsg", e.message, true); }
   window.scrollTo({top: 0});
 }
 function vaiSenzaCaricare() {
   document.querySelectorAll(".vista").forEach(el => el.classList.toggle("hidden", el.id !== "vArchivio"));
   document.querySelectorAll("#nav button").forEach(b => b.dataset.v === "vArchivio" ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+}
+
+function aggiornaRiga(k) {
+  const i = archivio.findIndex(x => x.codice === k.codice);
+  if (i >= 0) archivio[i] = k; else archivio.push(k);
+  disegnaLista();
 }
 
 // Pulsanti a doppio tocco: il primo chiede conferma, il secondo esegue.
@@ -2960,7 +2990,7 @@ function doppio(b, azione) {
   b.onclick = async () => {
     if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Tocca di nuovo per confermare"; setTimeout(() => reset2(b), 4000); return; }
     reset2(b); b.disabled = true; dice("dMsg", "Aggiorno l'archivio…");
-    try { const j = await azione(); dett = {card: j.card, usi: j.usi}; dice("dMsg", "Fatto."); }
+    try { const j = await azione(); dett = {card: j.card, usi: j.usi}; dice("dMsg", "Fatto."); aggiornaRiga(j.card); }
     catch (e) { dice("dMsg", e.message, true); }
     b.disabled = false; disegnaDettaglio();
   };
@@ -3020,6 +3050,7 @@ function chiudiScanner() {
   if (flusso) { flusso.getTracks().forEach(t => t.stop()); flusso = null; }
 }
 $("btnScan").onclick = apriScanner;
+if (!("BarcodeDetector" in window)) { $("btnScan").classList.add("hidden"); $("btnScan").parentElement.style.gridTemplateColumns = "1fr"; }
 $("scanChiudi").onclick = chiudiScanner;
 
 // ---------- Impostazioni ----------
